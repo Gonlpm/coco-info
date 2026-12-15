@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mascota encontrada</title>
+<style>
+  :root {
+    --bg: #e9f1f4;
+    --card: #ffffff;
+    --ink: #12252d;
+    --muted: #55707b;
+    --line: #cfdde3;
+    --call: #ffc72c;
+    --call-ink: #12252d;
+    --alert: #b3261e;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1b21;
+      --card: #162830;
+      --ink: #eaf3f6;
+      --muted: #9bb4be;
+      --line: #274551;
+      --alert: #ff8a80;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 18px 48px; }
+  .photo {
+    display: block; width: 132px; height: 132px; object-fit: cover;
+    border-radius: 50%; border: 4px solid var(--call); margin: 0 0 16px;
+  }
+  .photo[hidden] { display: none; }
+  h1 { font-size: 2.6rem; line-height: 1.05; margin: 0 0 6px; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 22px; color: var(--muted); font-size: 1.05rem; }
+  .btn {
+    display: block; text-align: center; text-decoration: none; font: inherit;
+    font-weight: 700; border-radius: 14px; padding: 16px 18px; margin-bottom: 10px;
+    border: 2px solid var(--ink); color: var(--ink); background: transparent; width: 100%; cursor: pointer;
+  }
+  .btn.main { background: var(--call); color: var(--call-ink); border-color: var(--call); font-size: 1.25rem; padding: 20px 18px; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 18px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  p { margin: 0 0 6px; }
+  .alert h2 { color: var(--alert); }
+  #status { color: var(--muted); font-size: .95rem; min-height: 1.4em; }
+  footer { margin-top: 24px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <img id="photo" class="photo" alt="" hidden>
+  <h1 id="name"></h1>
+  <p class="lead" id="lead"></p>
+
+  <a id="call" class="btn main" href="#"></a>
+  <a id="whatsapp" class="btn" href="#">Escribir por WhatsApp</a>
+  <button id="share" class="btn" type="button">Enviar mi ubicación por WhatsApp</button>
+  <div id="status" role="status"></div>
+
+  <section id="contact2-box">
+    <h2>Segundo contacto</h2>
+    <p id="contact2-name"></p>
+    <a id="call2" class="btn" href="#"></a>
+  </section>
+
+  <section class="alert" id="health-box">
+    <h2>Salud</h2>
+    <p id="health"></p>
+  </section>
+
+  <section id="vet-box">
+    <h2>Veterinario</h2>
+    <p id="vet-name"></p>
+    <a id="vet-call" class="btn" href="#"></a>
+  </section>
+
+  <section id="notes-box">
+    <h2>Cosas útiles</h2>
+    <p id="notes"></p>
+  </section>
+
+  <footer>Gracias por ayudar a que vuelva a casa.</footer>
+</main>
+
+<script>
+/* ====== EDITA SOLO ESTE BLOQUE ====== */
+const DATA = {
+  nombre: "Coco",
+  especie: "perro",
+  foto: "",
+  dueno: "María del Valle López-Palacios",
+  telefono: "+34620330134",
+  contacto2: { nombre: "Gonzalo López-Palacios", telefono: "+34624805399" },
+  salud: "Tiene una herida en la garganta: por favor, no le des de comer. Su comida es Dogfit Diet, aplastada, no del todo batida, y nunca trozos enteros de carne.",
+  veterinario: { nombre: "", telefono: "" },
+  notas: ""
+};
+/* ==================================== */
+
+const $ = id => document.getElementById(id);
+const tel = n => "tel:" + n.replace(/\s/g, "");
+const wa = n => "https://wa.me/" + n.replace(/[^\d]/g, "");
+
+document.title = DATA.nombre + " — mascota encontrada";
+$("name").textContent = DATA.nombre;
+$("lead").textContent = "Soy " + DATA.nombre + ", " + DATA.especie + " de " + DATA.dueno + ". Si me has encontrado, avisa a mi familia.";
+$("call").textContent = "Llamar a " + DATA.dueno;
+$("call").href = tel(DATA.telefono);
+$("whatsapp").href = wa(DATA.telefono) + "?text=" + encodeURIComponent("Hola, he encontrado a " + DATA.nombre + ".");
+
+if (DATA.foto) { $("photo").src = DATA.foto; $("photo").alt = "Foto de " + DATA.nombre; $("photo").hidden = false; }
+
+function fill(box, ok, fn) { if (ok) fn(); else $(box).hidden = true; }
+fill("contact2-box", DATA.contacto2 && DATA.contacto2.telefono, () => {
+  $("contact2-name").textContent = DATA.contacto2.nombre;
+  $("call2").textContent = "Llamar a " + DATA.contacto2.nombre;
+  $("call2").href = tel(DATA.contacto2.telefono);
+});
+fill("health-box", DATA.salud, () => $("health").textContent = DATA.salud);
+fill("vet-box", DATA.veterinario && DATA.veterinario.telefono, () => {
+  $("vet-name").textContent = DATA.veterinario.nombre;
+  $("vet-call").textContent = "Llamar a la clínica";
+  $("vet-call").href = tel(DATA.veterinario.telefono);
+});
+fill("notes-box", DATA.notas, () => $("notes").textContent = DATA.notas);
+
+$("share").addEventListener("click", () => {
+  const s = $("status");
+  if (!navigator.geolocation) { s.textContent = "Tu navegador no permite compartir la ubicación."; return; }
+  s.textContent = "Buscando ubicación…";
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      const map = "https://maps.google.com/?q=" + p.coords.latitude + "," + p.coords.longitude;
+      const msg = "Hola, he encontrado a " + DATA.nombre + ". Estoy aquí: " + map;
+      s.textContent = "Abriendo WhatsApp…";
+      location.href = wa(DATA.telefono) + "?text=" + encodeURIComponent(msg);
+    },
+    () => { s.textContent = "No se pudo obtener la ubicación. Usa el botón de llamar."; },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+</script>
+</body>
+</html>
